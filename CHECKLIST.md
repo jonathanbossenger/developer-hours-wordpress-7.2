@@ -4,11 +4,13 @@ Source: [demo shortlist gist](https://gist.github.com/jonathanbossenger/5937bbf4
 
 Rules:
 - Each demo gets its own Studio site, pinned to WordPress `7.2-RC3`, under `~/Studio/wp72-demo-N-*`.
-- From demo 2 onward, the admin login is `admin` / `password` (see `CLAUDE.md`).
+- Every demo site's admin login is `admin` / `password` (see `CLAUDE.md`).
 - Demo code lives in `demos/N-*/` in this folder and is symlinked into the site's `wp-content/plugins` (or `themes`).
 - We only start the next demo after the current one is marked **Confirmed working**.
 
 Legend: `[x]` done · `[ ]` to do
+
+**Status (2026-11-30):** Demo 1 confirmed. Demo 2 is built and waiting for the user to test it (steps: view page ID 5; Site Editor → Styles → Typography → Text shadow presets; check the Text shadow control on a paragraph; try the Callout block style). Demo 3 not started.
 
 ---
 
@@ -16,16 +18,17 @@ Legend: `[x]` done · `[ ]` to do
 Site: `wp72-demo-1-style-states` (http://localhost:8883, page ID 4 "Style states demo") · Code: `demos/1-style-states/`
 - [x] Studio site created
 - [x] Plugin built (`getSelectedBlockStyleState()`, `getStyleForState()` / `setStyleForState()`, `InspectorControls group="style-state"`)
-- [ ] Tested: switch a block to hover, control follows the state
+- [x] Tested: switch a block to hover, control follows the state
 - Notes: pseudo states only exist on `core/button` and `core/navigation-link` in 7.2, so the control targets Buttons. State shape is `{ viewport, pseudo }`, e.g. `{ viewport: 'default', pseudo: ':hover' }`. Rebuild with `npm run build` in the demo folder.
-- [ ] **Confirmed working**
+- [x] **Confirmed working**
 
 ## 2. Text shadow presets in `theme.json` (Ipsum)
-Site: `wp72-demo-2-text-shadow` · Code: `demos/2-text-shadow/`
-- [ ] Studio site created
-- [ ] Ipsum child theme with `settings.typography.textShadowPresets`
-- [ ] `styles.blocks` turns on a newly enabled design tool
+Site: `wp72-demo-2-text-shadow` (http://localhost:8884, page ID 5 "Text shadow demo") · Code: `demos/2-text-shadow/` (child theme `ipsum-text-shadow`)
+- [x] Studio site created
+- [x] Ipsum child theme with `settings.typography.textShadowPresets` (Soft, Glow, Retro)
+- [x] `styles.blocks` turns on a newly enabled design tool (Heading gets the Soft text shadow; a "Callout" Paragraph style variation uses Paragraph's new shadow + background support)
 - [ ] Tested: presets show under **Typography > Text shadow presets**
+- Notes: preset value key is `textShadow`; CSS var `--wp--preset--text-shadow--{slug}`, class `.has-{slug}-text-shadow`; reference in styles as `var:preset|text-shadow|{slug}`. Core's Light/Strong presets still show unless `defaultTextShadowPresets: false`. In 7.2, only Paragraph and Heading support text shadow.
 - [ ] **Confirmed working**
 
 ## 3. Random content redirects

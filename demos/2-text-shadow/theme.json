@@ -1,0 +1,55 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/theme.json",
+	"version": 3,
+	"settings": {
+		"typography": {
+			"textShadowPresets": [
+				{
+					"name": "Soft",
+					"slug": "soft",
+					"textShadow": "0 1px 2px rgba(0, 0, 0, 0.25)"
+				},
+				{
+					"name": "Glow",
+					"slug": "glow",
+					"textShadow": "0 0 0.4em var(--wp--preset--color--accent-1)"
+				},
+				{
+					"name": "Retro",
+					"slug": "retro",
+					"textShadow": "0.06em 0.06em 0 var(--wp--preset--color--accent-1), 0.12em 0.12em 0 var(--wp--preset--color--contrast)"
+				}
+			]
+		}
+	},
+	"styles": {
+		"blocks": {
+			"core/heading": {
+				"typography": {
+					"textShadow": "var:preset|text-shadow|soft"
+				}
+			},
+			"core/paragraph": {
+				"variations": {
+					"callout": {
+						"shadow": "var:preset|shadow|soft",
+						"background": {
+							"backgroundImage": "linear-gradient(135deg, var(--wp--preset--color--base) 0%, var(--wp--preset--color--accent-5) 100%)"
+						},
+						"border": {
+							"radius": "8px"
+						},
+						"spacing": {
+							"padding": {
+								"top": "var(--wp--preset--spacing--30)",
+								"right": "var(--wp--preset--spacing--40)",
+								"bottom": "var(--wp--preset--spacing--30)",
+								"left": "var(--wp--preset--spacing--40)"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
