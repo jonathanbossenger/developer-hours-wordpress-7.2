@@ -3,14 +3,14 @@
 Source: [demo shortlist gist](https://gist.github.com/jonathanbossenger/5937bbf49907bd09e2508fbd4f009084)
 
 Rules:
-- Each demo gets its own Studio site, pinned to WordPress `7.2-RC3`, under `~/Studio/wp72-demo-N-*`.
+- Each demo gets its own Studio site, pinned to the latest WordPress 7.2 build when created (Demos 1–2: RC3, Demo 3 on: RC4 or newer), under `~/Studio/wp72-demo-N-*`.
 - Every demo site's admin login is `admin` / `password` (see `CLAUDE.md`).
 - Demo code lives in `demos/N-*/` in this folder and is symlinked into the site's `wp-content/plugins` (or `themes`).
 - We only start the next demo after the current one is marked **Confirmed working**.
 
 Legend: `[x]` done · `[ ]` to do
 
-**Status (2026-11-30):** Demo 1 confirmed. Demo 2 is built and waiting for the user to test it (steps: view page ID 5; Site Editor → Styles → Typography → Text shadow presets; check the Text shadow control on a paragraph; try the Callout block style). Demo 3 not started.
+**Status (2026-12-02, end of day):** Demos 1, 2 and 3 confirmed. Random content redirects dropped (gist renumbered to six demos). Demos 4 and 5 are built and checked with curl, waiting for the user to test them (Demo 4: run `demos/4-abilities/demo.sh`; Demo 5: http://localhost:8887/interactivity-demo/). Demo 6 (`wp_kses()`) not started.
 
 ---
 
@@ -27,43 +27,40 @@ Site: `wp72-demo-2-text-shadow` (http://localhost:8884, page ID 5 "Text shadow d
 - [x] Studio site created
 - [x] Ipsum child theme with `settings.typography.textShadowPresets` (Soft, Glow, Retro)
 - [x] `styles.blocks` turns on a newly enabled design tool (Heading gets the Soft text shadow; a "Callout" Paragraph style variation uses Paragraph's new shadow + background support)
-- [ ] Tested: presets show under **Typography > Text shadow presets**
+- [x] Tested: presets show under **Typography > Text shadow presets**
 - Notes: preset value key is `textShadow`; CSS var `--wp--preset--text-shadow--{slug}`, class `.has-{slug}-text-shadow`; reference in styles as `var:preset|text-shadow|{slug}`. Core's Light/Strong presets still show unless `defaultTextShadowPresets: false`. In 7.2, only Paragraph and Heading support text shadow.
+- [x] **Confirmed working**
+
+## 3. SVG icons replacing Dashicons in the admin
+Site: `wp72-demo-3-svg-icons` (http://localhost:8885, WP 7.2-RC4, admin page `wp-admin/admin.php?page=wp72-pinned-notes` "Pinned notes") · Code: `demos/3-svg-icons/` (plugin `wp72-svg-icons`)
+- [x] Studio site created
+- [x] `add_menu_page()` with `'core-admin/pin'` (falls back to `dashicons-admin-post` when `wp_is_valid_icon_name()` doesn't exist)
+- [x] Admin bar node with the `icon` argument (title keeps an empty Dashicon span for older versions; 7.2 hides it)
+- [x] Tested by user
+- Notes: icon names are `collection/name`; admin icons come from the `core-admin` collection (117 entries in `wp-includes/assets/icon-library-manifest.php`, with a `dashicons` key mapping old Dashicons to each). `core-admin/pin` is the replacement for `dashicons-admin-post`, so the Posts menu shows the same pin. Unregistered names render nothing and raise `_doing_it_wrong()` with `WP_DEBUG`. Custom icons: `wp_register_icon_collection()` + `wp_register_icon()` (`label` and `content` or `file_path`). `wp_get_icon( $name )` returns the SVG markup.
+- [x] **Confirmed working**
+
+## 4. Abilities API: `required_capabilities` and input validation
+Site: `wp72-demo-4-abilities` (http://localhost:8886, WP 7.2-RC4, page ID 5 "Abilities API demo" at `/abilities-demo/`) · Code: `demos/4-abilities/` (plugin `wp72-abilities-demo`, stage script `demo.sh`)
+- [x] Studio site created (users: `admin`, subscriber `reader` / `password`; `demo.sh` creates fresh application passwords each run)
+- [x] Ability `wp72-demo/order-total` registered with `required_capabilities => [ 'edit_posts' ]`, no `permission_callback`
+- [x] REST call with bad input → `ability_invalid_input` / HTTP 400 (subscriber → `rest_ability_cannot_execute` / 403)
+- [x] `number` input arrives as a float (REST and direct `execute()` with integer 10 → `float(10)`)
+- [ ] Tested by user (deferred by the user on 2026-12-02; run `demo.sh`)
+- Notes: run endpoint is `/wp-abilities/v1/abilities/{name}/run`; method depends on annotations (readonly → GET with `?input[...]`, destructive+idempotent → DELETE, otherwise POST with `{"input": …}`). Registration fails unless there is a `permission_callback` or a non-empty `required_capabilities`. Input is prepared by `WP_Ability::prepare_input()`: normalize → validate → sanitize. Categories register on `wp_abilities_api_categories_init`, abilities on `wp_abilities_api_init`. Discovery: `?has_required_capabilities=true`.
 - [ ] **Confirmed working**
 
-## 3. Random content redirects
-Site: `wp72-demo-3-random` · Code: `demos/3-random/`
-- [ ] Studio site created (pretty permalinks on, sample content in a `news` category)
-- [ ] `/random/` and `/random/category/news/` work
-- [ ] CPT registered with `'randomable' => true`
-- [ ] `pre_get_posts` + `wp_is_random_content_query()` limits random requests
-- [ ] Optional `wp_enable_random_content_redirect` toggle
+## 5. Interactivity API: `state.navigating` and `data-wp-html`
+Site: `wp72-demo-5-interactivity` (http://localhost:8887, WP 7.2-RC4, page ID 15 "Interactivity API demo" at `/interactivity-demo/`, `SCRIPT_DEBUG` on) · Code: `demos/5-interactivity/` (plugin `wp72-interactivity-demo`, plain PHP + `view.js` module, no build)
+- [x] Studio site created (10 sample posts, Query Loop with `enhancedPagination`, 3 per page)
+- [x] Loading bar driven by `state.navigating` (blue bar from `wp_body_open`, derived `state.isLoading` reads `store( 'core/router' ).state.navigating`; paginated requests are slowed by 0.8 s so it shows)
+- [x] Trusted HTML via `data-wp-html`: server tip from `wp_interactivity_as_dangerous_html()` in `[wp72_tip]`, "Show a client tip" button uses `asDangerousHTML()`, "Try a plain string" empties the box with a console warning
+- [ ] Tested by user
+- Notes: server prints `{"wpServerHtml":true}` in state instead of the HTML. Shortcode output needs `wp_interactivity_process_directives()` to be processed server side. Core's router also shows its own black loading bar after 400 ms (`loadingAnimation`), which is a handy contrast: `state.navigating` has no delay.
 - [ ] **Confirmed working**
 
-## 4. SVG icons replacing Dashicons in the admin
-Site: `wp72-demo-4-svg-icons` · Code: `demos/4-svg-icons/`
-- [ ] Studio site created
-- [ ] `add_menu_page()` with `'core-admin/pin'`
-- [ ] Admin bar node with the `icon` argument
-- [ ] **Confirmed working**
-
-## 5. Abilities API: `required_capabilities` and input validation
-Site: `wp72-demo-5-abilities` · Code: `demos/5-abilities/`
-- [ ] Studio site created
-- [ ] Ability registered with `required_capabilities`, no `permission_callback`
-- [ ] REST call with bad input → `ability_invalid_input` / HTTP 400
-- [ ] `number` input arrives as a float
-- [ ] **Confirmed working**
-
-## 6. Interactivity API: `state.navigating` and `data-wp-html`
-Site: `wp72-demo-6-interactivity` · Code: `demos/6-interactivity/`
-- [ ] Studio site created
-- [ ] Loading bar driven by `state.navigating`
-- [ ] Trusted HTML via `data-wp-html` (`asDangerousHTML()` / `wp_interactivity_as_dangerous_html()`)
-- [ ] **Confirmed working**
-
-## 7. `wp_kses()` rebuilt on the HTML API
-Site: `wp72-demo-7-kses` · Code: `demos/7-kses/`
+## 6. `wp_kses()` rebuilt on the HTML API
+Site: `wp72-demo-6-kses` · Code: `demos/6-kses/`
 - [ ] Studio site created
 - [ ] Malformed markup with `<script>` through `wp_kses_post()`, normalized output shown
 - [ ] Legacy output via `wp_kses_force_legacy_parser`
