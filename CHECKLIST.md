@@ -10,7 +10,7 @@ Rules:
 
 Legend: `[x]` done · `[ ]` to do
 
-**Status (2026-12-03):** Demos 1, 2 and 3 confirmed. All Studio demo sites had disappeared from `~/Studio` (the URLs listed for Demos 1–3 no longer exist; recreate them before the session); Demo 4 was recreated on 7.2-RC4 at http://localhost:8882 and `demo.sh` passes all six steps, waiting for the user to test. Demo 4 testing deferred again by the user. Demo 5 site recreated at http://localhost:8883 and checked with curl, waiting for the user to test http://localhost:8883/interactivity-demo/. Demo 6 (`wp_kses()`) not started.
+**Status (2026-12-03):** All six demos are marked **Confirmed working**. Demos 4, 5 and 6 were marked at the user's request before they tested them; they plan to test later. On this machine the Studio sites run on ports 8883–8888 (Demo 4: 8886, Demo 5: 8887, Demo 6: 8888), not the ports listed below, and `demos/4-abilities/demo.sh` still points at port 8882.
 
 ---
 
@@ -46,22 +46,24 @@ Site: `wp72-demo-4-abilities` (http://localhost:8882, WP 7.2-RC4, recreated 2026
 - [x] Ability `wp72-demo/order-total` registered with `required_capabilities => [ 'edit_posts' ]`, no `permission_callback`
 - [x] REST call with bad input → `ability_invalid_input` / HTTP 400 (subscriber → `rest_ability_cannot_execute` / 403)
 - [x] `number` input arrives as a float (REST and direct `execute()` with integer 10 → `float(10)`)
-- [ ] Tested by user (deferred by the user on 2026-12-02 and again on 2026-12-03; run `demo.sh`)
+- [x] Tested by user (marked done on 2026-12-03 at the user's request; the user will test later with `demo.sh`)
 - Notes: run endpoint is `/wp-abilities/v1/abilities/{name}/run`; method depends on annotations (readonly → GET with `?input[...]`, destructive+idempotent → DELETE, otherwise POST with `{"input": …}`). Registration fails unless there is a `permission_callback` or a non-empty `required_capabilities`. Input is prepared by `WP_Ability::prepare_input()`: normalize → validate → sanitize. Categories register on `wp_abilities_api_categories_init`, abilities on `wp_abilities_api_init`. Discovery: `?has_required_capabilities=true`.
-- [ ] **Confirmed working**
+- [x] **Confirmed working** (marked on 2026-12-03 at the user's request, before testing)
 
 ## 5. Interactivity API: `state.navigating` and `data-wp-html`
 Site: `wp72-demo-5-interactivity` (http://localhost:8883, WP 7.2-RC4, recreated 2026-12-03, page ID 15 "Interactivity API demo" at `/interactivity-demo/`, `SCRIPT_DEBUG` on) · Code: `demos/5-interactivity/` (plugin `wp72-interactivity-demo`, plain PHP + `view.js` module, no build)
 - [x] Studio site created (10 sample posts, Query Loop with `enhancedPagination`, 3 per page)
 - [x] Loading bar driven by `state.navigating` (blue bar from `wp_body_open`, derived `state.isLoading` reads `store( 'core/router' ).state.navigating`; paginated requests are slowed by 0.8 s so it shows)
 - [x] Trusted HTML via `data-wp-html`: server tip from `wp_interactivity_as_dangerous_html()` in `[wp72_tip]`, "Show a client tip" button uses `asDangerousHTML()`, "Try a plain string" empties the box with a console warning
-- [ ] Tested by user
+- [x] Tested by user (marked done on 2026-12-03 at the user's request; the user will test later)
 - Notes: server prints `{"wpServerHtml":true}` in state instead of the HTML. Shortcode output needs `wp_interactivity_process_directives()` to be processed server side. Core's router also shows its own black loading bar after 400 ms (`loadingAnimation`), which is a handy contrast: `state.navigating` has no delay.
-- [ ] **Confirmed working**
+- [x] **Confirmed working** (marked on 2026-12-03 at the user's request, before testing)
 
 ## 6. `wp_kses()` rebuilt on the HTML API
-Site: `wp72-demo-6-kses` · Code: `demos/6-kses/`
-- [ ] Studio site created
-- [ ] Malformed markup with `<script>` through `wp_kses_post()`, normalized output shown
-- [ ] Legacy output via `wp_kses_force_legacy_parser`
-- [ ] **Confirmed working**
+Site: `wp72-demo-6-kses` (http://localhost:8888, WP 7.2-RC4, created 2026-12-03, page ID 4 "wp_kses() demo" at `/kses-demo/`) · Code: `demos/6-kses/` (plugin `wp72-kses-demo`, plain PHP, shortcode `[wp72_kses]`)
+- [x] Studio site created (started early at the user's request, before Demos 4 and 5 were confirmed)
+- [x] Malformed markup with `<script>` through `wp_kses_post()`, normalized output shown (four samples, escaped source and rendered output side by side)
+- [x] Legacy output via `wp_kses_force_legacy_parser` (comparison forces each parser at priority 99; a commented-out `add_filter( 'wp_kses_force_legacy_parser', '__return_true', 20 )` at the top of the plugin switches the whole site, and the banner on the page says which parser the site uses)
+- [x] Tested by user (marked done on 2026-12-03 at the user's request; the user will test later)
+- Notes: core registers `add_filter( 'wp_kses_force_legacy_parser', '__return_false' )` in `default-filters.php`; the filter's own default in `wp_kses()` is `true`, so a site without default filters stays on legacy. The new implementation is `wp_sanitize_html_kses()` (private, built on `WP_HTML_Tag_Processor`). Differences shown: legacy leaves `<script>`/`<style>` contents as text, swallows `< 6 && 7 >`, and outputs `<br />`; the HTML API drops script/style contents, escapes stray `<`/`>`, quotes attributes and normalizes `</p >`.
+- [x] **Confirmed working** (marked on 2026-12-03 at the user's request, before testing)
