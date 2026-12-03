@@ -10,7 +10,7 @@ Rules:
 
 Legend: `[x]` done · `[ ]` to do
 
-**Status (2026-12-02, end of day):** Demos 1, 2 and 3 confirmed. Random content redirects dropped (gist renumbered to six demos). Demos 4 and 5 are built and checked with curl, waiting for the user to test them (Demo 4: run `demos/4-abilities/demo.sh`; Demo 5: http://localhost:8887/interactivity-demo/). Demo 6 (`wp_kses()`) not started.
+**Status (2026-12-03):** Demos 1, 2 and 3 confirmed. All Studio demo sites had disappeared from `~/Studio` (the URLs listed for Demos 1–3 no longer exist; recreate them before the session); Demo 4 was recreated on 7.2-RC4 at http://localhost:8882 and `demo.sh` passes all six steps, waiting for the user to test. Demo 4 testing deferred again by the user. Demo 5 site recreated at http://localhost:8883 and checked with curl, waiting for the user to test http://localhost:8883/interactivity-demo/. Demo 6 (`wp_kses()`) not started.
 
 ---
 
@@ -41,17 +41,17 @@ Site: `wp72-demo-3-svg-icons` (http://localhost:8885, WP 7.2-RC4, admin page `wp
 - [x] **Confirmed working**
 
 ## 4. Abilities API: `required_capabilities` and input validation
-Site: `wp72-demo-4-abilities` (http://localhost:8886, WP 7.2-RC4, page ID 5 "Abilities API demo" at `/abilities-demo/`) · Code: `demos/4-abilities/` (plugin `wp72-abilities-demo`, stage script `demo.sh`)
+Site: `wp72-demo-4-abilities` (http://localhost:8882, WP 7.2-RC4, recreated 2026-12-03 after the Studio sites went missing, page ID 5 "Abilities API demo" at `/abilities-demo/`) · Code: `demos/4-abilities/` (plugin `wp72-abilities-demo`, stage script `demo.sh`)
 - [x] Studio site created (users: `admin`, subscriber `reader` / `password`; `demo.sh` creates fresh application passwords each run)
 - [x] Ability `wp72-demo/order-total` registered with `required_capabilities => [ 'edit_posts' ]`, no `permission_callback`
 - [x] REST call with bad input → `ability_invalid_input` / HTTP 400 (subscriber → `rest_ability_cannot_execute` / 403)
 - [x] `number` input arrives as a float (REST and direct `execute()` with integer 10 → `float(10)`)
-- [ ] Tested by user (deferred by the user on 2026-12-02; run `demo.sh`)
+- [ ] Tested by user (deferred by the user on 2026-12-02 and again on 2026-12-03; run `demo.sh`)
 - Notes: run endpoint is `/wp-abilities/v1/abilities/{name}/run`; method depends on annotations (readonly → GET with `?input[...]`, destructive+idempotent → DELETE, otherwise POST with `{"input": …}`). Registration fails unless there is a `permission_callback` or a non-empty `required_capabilities`. Input is prepared by `WP_Ability::prepare_input()`: normalize → validate → sanitize. Categories register on `wp_abilities_api_categories_init`, abilities on `wp_abilities_api_init`. Discovery: `?has_required_capabilities=true`.
 - [ ] **Confirmed working**
 
 ## 5. Interactivity API: `state.navigating` and `data-wp-html`
-Site: `wp72-demo-5-interactivity` (http://localhost:8887, WP 7.2-RC4, page ID 15 "Interactivity API demo" at `/interactivity-demo/`, `SCRIPT_DEBUG` on) · Code: `demos/5-interactivity/` (plugin `wp72-interactivity-demo`, plain PHP + `view.js` module, no build)
+Site: `wp72-demo-5-interactivity` (http://localhost:8883, WP 7.2-RC4, recreated 2026-12-03, page ID 15 "Interactivity API demo" at `/interactivity-demo/`, `SCRIPT_DEBUG` on) · Code: `demos/5-interactivity/` (plugin `wp72-interactivity-demo`, plain PHP + `view.js` module, no build)
 - [x] Studio site created (10 sample posts, Query Loop with `enhancedPagination`, 3 per page)
 - [x] Loading bar driven by `state.navigating` (blue bar from `wp_body_open`, derived `state.isLoading` reads `store( 'core/router' ).state.navigating`; paginated requests are slowed by 0.8 s so it shows)
 - [x] Trusted HTML via `data-wp-html`: server tip from `wp_interactivity_as_dangerous_html()` in `[wp72_tip]`, "Show a client tip" button uses `asDangerousHTML()`, "Try a plain string" empties the box with a console warning

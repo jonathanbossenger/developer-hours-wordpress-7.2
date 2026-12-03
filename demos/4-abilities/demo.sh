@@ -4,7 +4,7 @@
 #   admin  (administrator, has edit_posts)
 #   reader (subscriber, no edit_posts)
 set -u
-SITE="${SITE:-http://localhost:8886}"
+SITE="${SITE:-http://localhost:8882}"
 SITE_PATH="${SITE_PATH:-$HOME/Studio/wp72-demo-4-abilities}"
 app_password() {
 	(cd "$SITE_PATH" && studio wp user application-password create "$1" "demo-$(date +%s)" --porcelain 2>/dev/null | tail -1)
