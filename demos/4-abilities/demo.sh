@@ -4,7 +4,7 @@
 #   admin  (administrator, has edit_posts)
 #   reader (subscriber, no edit_posts)
 set -u
-SITE="${SITE:-http://localhost:8882}"
+SITE="${SITE:-http://wp72-abilities.wp.local}" # domain set by ../../setup.sh
 SITE_PATH="${SITE_PATH:-$HOME/Studio/wp72-demo-4-abilities}"
 app_password() {
 	(cd "$SITE_PATH" && studio wp user application-password create "$1" "demo-$(date +%s)" --porcelain 2>/dev/null | tail -1)
@@ -37,4 +37,4 @@ call "$ADMIN" '{"input":{"price":10,"quantity":3,"discount":50}}'
 
 step "6. number arrives as a float in PHP too (7.2 change)"
 echo 'wp_get_ability( "wp72-demo/order-total" )->execute( array( "price" => 10, "quantity" => 3 ) )'
-(cd ~/Studio/wp72-demo-4-abilities && studio wp eval 'var_dump( wp_get_ability( "wp72-demo/order-total" )->execute( array( "price" => 10, "quantity" => 3 ) ) );' --user=admin 2>&1 | grep -v -i "studio\|daemon\|loading")
+(cd "$SITE_PATH" && studio wp eval 'var_dump( wp_get_ability( "wp72-demo/order-total" )->execute( array( "price" => 10, "quantity" => 3 ) ) );' --user=admin 2>&1 | grep -v -i "studio\|daemon\|loading")
